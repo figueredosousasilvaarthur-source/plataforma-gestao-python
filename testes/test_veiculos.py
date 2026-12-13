@@ -12,18 +12,14 @@ class TesteVeiculos(unittest.TestCase):
 
     def setUp(self):
         self.pasta = tempfile.TemporaryDirectory()
-
         self.caminho = Path(self.pasta.name) / "teste.db"
-
         criar_tabelas(self.caminho)
 
         self.patch_banco = patch(
             "banco_de_dados.conexao.CAMINHO_BANCO",
             self.caminho
         )
-
         self.patch_banco.start()
-
         self.gerenciador = GerenciadorVeiculos()
 
     def tearDown(self):
@@ -31,28 +27,39 @@ class TesteVeiculos(unittest.TestCase):
         self.pasta.cleanup()
 
     def test_cadastrar_veiculo(self):
-
-        veiculo = Veiculo("Toyota", "Corolla", 2022)
-
-        self.gerenciador.cadastrar(veiculo)
-
-        self.assertIsNotNone(
-            self.gerenciador.pesquisar("Corolla")
+        veiculo = self.gerenciador.cadastrar(
+            Veiculo("Toyota", "Corolla", 2022)
         )
+        self.assertIsNotNone(veiculo.id)
+        self.assertIsNotNone(self.gerenciador.pesquisar("Corolla"))
 
     def test_remover_veiculo(self):
+        veiculo = self.gerenciador.cadastrar(
+            Veiculo("Honda", "Civic", 2020)
+        )
+        self.assertTrue(self.gerenciador.remover_por_id(veiculo.id))
+        self.assertIsNone(self.gerenciador.pesquisar("Civic"))
 
-        veiculo = Veiculo("Honda", "Civic", 2020)
+    def test_atualizar_veiculo_por_id(self):
+        veiculo = self.gerenciador.cadastrar(
+            Veiculo("Toyota", "Corolla", 2022)
+        )
 
-        self.gerenciador.cadastrar(veiculo)
+        resultado = self.gerenciador.atualizar_por_id(
+            veiculo.id, "Honda", "Civic", 2025
+        )
 
-        resultado = self.gerenciador.remover("Civic")
+        atualizado = self.gerenciador.pesquisar("Civic")
 
         self.assertTrue(resultado)
+        self.assertEqual(atualizado.marca, "Honda")
+        self.assertEqual(atualizado.ano, 2025)
 
-        self.assertIsNone(
-            self.gerenciador.pesquisar("Civic")
-        )
+    def test_rejeitar_ano_invalido(self):
+        with self.assertRaises(ValueError):
+            self.gerenciador.cadastrar(
+                Veiculo("Marca", "Modelo", 1800)
+            )
 
 
 if __name__ == "__main__":

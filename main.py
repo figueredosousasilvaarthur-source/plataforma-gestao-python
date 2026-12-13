@@ -1,6 +1,6 @@
 
-from banco.banco import Banco
 from banco_de_dados.conexao import criar_tabelas
+from banco.banco import Banco
 from nomes.gerador import GeradorNomes
 from veiculos.veiculo import Veiculo, GerenciadorVeiculos
 from tarefas.gerenciador import Tarefa, GerenciadorTarefas
@@ -10,260 +10,233 @@ def menu_bancario(banco):
     while True:
         print("\n=== SISTEMA BANCÁRIO ===")
         print("1 - Criar conta")
-        print("2 - Consultar saldo")
-        print("3 - Depositar")
-        print("4 - Sacar")
-        print("5 - Histórico")
-        print("6 - Listar contas")
+        print("2 - Listar contas")
+        print("3 - Consultar conta")
+        print("4 - Depositar")
+        print("5 - Sacar")
+        print("6 - Consultar extrato")
         print("0 - Voltar")
 
-        opcao = input("Escolha: ").strip()
+        opcao = input("Escolha: ")
 
-        if opcao == "1":
-            titular = input("Nome do titular: ").strip()
+        try:
+            if opcao == "1":
+                conta = banco.criar_conta(input("Titular: "))
+                print(f"Conta criada: {conta.numero}")
 
-            if titular:
-                banco.criar_conta(titular)
-            else:
-                print("Nome inválido.")
-
-        elif opcao in ("2", "3", "4", "5"):
-            numero = input("Número da conta: ").strip()
-            conta = banco.buscar_conta(numero)
-
-            if conta is None:
-                continue
-
-            if opcao == "2":
-                conta.consultar_saldo()
+            elif opcao == "2":
+                for conta in banco.listar_contas():
+                    print(conta.apresentar())
 
             elif opcao == "3":
-                try:
-                    valor = float(input("Valor do depósito: "))
-                    conta.depositar(valor)
-                except ValueError:
-                    print("Digite um número válido.")
+                conta = banco.buscar_conta(input("Número: "))
+                print(conta.apresentar() if conta else "Conta não encontrada.")
 
             elif opcao == "4":
-                try:
-                    valor = float(input("Valor do saque: "))
-                    conta.sacar(valor)
-                except ValueError:
-                    print("Digite um número válido.")
+                numero = input("Número da conta: ")
+                valor = float(input("Valor do depósito: R$ "))
+                print("Depósito realizado." if banco.depositar(numero, valor)
+                      else "Conta não encontrada.")
 
             elif opcao == "5":
-                conta.consultar_historico()
+                numero = input("Número da conta: ")
+                valor = float(input("Valor do saque: R$ "))
+                print("Saque realizado." if banco.sacar(numero, valor)
+                      else "Conta inexistente ou saldo insuficiente.")
 
-        elif opcao == "6":
-            banco.listar_contas()
+            elif opcao == "6":
+                numero = input("Número da conta: ")
+                for item in banco.extrato(numero):
+                    print(f'{item["data"]} | {item["tipo"]} | R$ {item["valor"]:.2f}')
 
-        elif opcao == "0":
-            break
+            elif opcao == "0":
+                break
 
-        else:
-            print("Opção inválida.")
+            else:
+                print("Opção inválida.")
+
+        except ValueError as erro:
+            print(f"Erro: {erro}")
+
+
+def menu_veiculos(gerenciador):
+    while True:
+        print("\n=== VEÍCULOS ===")
+        print("1 - Cadastrar")
+        print("2 - Listar")
+        print("3 - Pesquisar por modelo")
+        print("4 - Atualizar por ID")
+        print("5 - Remover por ID")
+        print("0 - Voltar")
+
+        opcao = input("Escolha: ")
+
+        try:
+            if opcao == "1":
+                veiculo = Veiculo(
+                    input("Marca: "),
+                    input("Modelo: "),
+                    int(input("Ano: "))
+                )
+                gerenciador.cadastrar(veiculo)
+                print(f"Veículo cadastrado com ID {veiculo.id}.")
+
+            elif opcao == "2":
+                gerenciador.listar()
+
+            elif opcao == "3":
+                veiculo = gerenciador.pesquisar(input("Modelo: "))
+                print(veiculo.apresentar() if veiculo else "Não encontrado.")
+
+            elif opcao == "4":
+                resultado = gerenciador.atualizar_por_id(
+                    int(input("ID: ")),
+                    input("Nova marca: "),
+                    input("Novo modelo: "),
+                    int(input("Novo ano: "))
+                )
+                print("Atualizado." if resultado else "Veículo não encontrado.")
+
+            elif opcao == "5":
+                resultado = gerenciador.remover_por_id(int(input("ID: ")))
+                print("Removido." if resultado else "Veículo não encontrado.")
+
+            elif opcao == "0":
+                break
+
+            else:
+                print("Opção inválida.")
+
+        except ValueError as erro:
+            print(f"Erro: {erro}")
+
+
+def menu_tarefas(gerenciador):
+    while True:
+        print("\n=== TAREFAS ===")
+        print("1 - Adicionar")
+        print("2 - Listar todas")
+        print("3 - Listar pendentes")
+        print("4 - Listar concluídas")
+        print("5 - Concluir por ID")
+        print("6 - Editar por ID")
+        print("7 - Remover por ID")
+        print("0 - Voltar")
+
+        opcao = input("Escolha: ")
+
+        try:
+            if opcao == "1":
+                tarefa = Tarefa(
+                    input("Título: "),
+                    input("Descrição: ")
+                )
+                gerenciador.adicionar(tarefa)
+                print(f"Tarefa criada com ID {tarefa.id}.")
+
+            elif opcao == "2":
+                gerenciador.listar()
+
+            elif opcao == "3":
+                gerenciador.listar_pendentes()
+
+            elif opcao == "4":
+                gerenciador.listar_concluidas()
+
+            elif opcao == "5":
+                resultado = gerenciador.concluir_por_id(
+                    int(input("ID da tarefa: "))
+                )
+                print("Tarefa concluída." if resultado else "Tarefa não encontrada.")
+
+            elif opcao == "6":
+                resultado = gerenciador.editar_por_id(
+                    int(input("ID: ")),
+                    input("Novo título: "),
+                    input("Nova descrição: ")
+                )
+                print("Tarefa editada." if resultado else "Tarefa não encontrada.")
+
+            elif opcao == "7":
+                resultado = gerenciador.remover_por_id(
+                    int(input("ID da tarefa: "))
+                )
+                print("Tarefa removida." if resultado else "Tarefa não encontrada.")
+
+            elif opcao == "0":
+                break
+
+            else:
+                print("Opção inválida.")
+
+        except ValueError as erro:
+            print(f"Erro: {erro}")
 
 
 def menu_nomes(gerador):
     while True:
         print("\n=== GERADOR DE NOMES ===")
-        print("1 - Gerar um nome")
-        print("2 - Gerar vários nomes")
-        print("3 - Adicionar nome")
-        print("4 - Adicionar sobrenome")
+        print("1 - Adicionar nome")
+        print("2 - Listar nomes")
+        print("3 - Sortear nome")
         print("0 - Voltar")
 
-        opcao = input("Escolha: ").strip()
+        opcao = input("Escolha: ")
 
-        if opcao == "1":
-            print(gerador.gerar())
+        try:
+            if opcao == "1":
+                resultado = gerador.adicionar(input("Nome: "))
+                print("Nome adicionado." if resultado else "Nome já cadastrado.")
 
-        elif opcao == "2":
-            try:
-                quantidade = int(input("Quantidade: "))
+            elif opcao == "2":
+                for nome in gerador.listar():
+                    print(nome)
 
-                if quantidade <= 0:
-                    print("Digite uma quantidade positiva.")
-                else:
-                    for nome in gerador.gerar_varios(quantidade):
-                        print(nome)
+            elif opcao == "3":
+                nome = gerador.gerar()
+                print(nome if nome else "Cadastre nomes primeiro.")
 
-            except ValueError:
-                print("Digite um número inteiro.")
+            elif opcao == "0":
+                break
 
-        elif opcao == "3":
-            nome = input("Novo nome: ").strip()
-            print(
-                "Adicionado!" if gerador.adicionar_nome(nome)
-                else "Nome inválido ou já cadastrado."
-            )
-
-        elif opcao == "4":
-            sobrenome = input("Novo sobrenome: ").strip()
-            print(
-                "Adicionado!" if gerador.adicionar_sobrenome(sobrenome)
-                else "Sobrenome inválido ou já cadastrado."
-            )
-
-        elif opcao == "0":
-            break
-
-        else:
-            print("Opção inválida.")
-
-
-def menu_veiculos(gerenciador):
-    while True:
-        print("\n=== SISTEMA DE VEÍCULOS ===")
-        print("1 - Cadastrar")
-        print("2 - Listar")
-        print("3 - Pesquisar")
-        print("4 - Remover")
-        print("0 - Voltar")
-
-        opcao = input("Escolha: ").strip()
-
-        if opcao == "1":
-            marca = input("Marca: ").strip()
-            modelo = input("Modelo: ").strip()
-
-            try:
-                ano = int(input("Ano: "))
-
-                if not marca or not modelo or ano <= 0:
-                    print("Dados inválidos.")
-                else:
-                    gerenciador.cadastrar(
-                        Veiculo(marca, modelo, ano)
-                    )
-
-            except ValueError:
-                print("Digite um ano válido.")
-
-        elif opcao == "2":
-            gerenciador.listar()
-
-        elif opcao == "3":
-            modelo = input("Modelo para pesquisar: ").strip()
-            veiculo = gerenciador.pesquisar(modelo)
-
-            if veiculo:
-                print(veiculo.apresentar())
             else:
-                print("Veículo não encontrado.")
+                print("Opção inválida.")
 
-        elif opcao == "4":
-            modelo = input("Modelo para remover: ").strip()
-
-            if gerenciador.remover(modelo):
-                print("Veículo removido.")
-            else:
-                print("Veículo não encontrado.")
-
-        elif opcao == "0":
-            break
-
-        else:
-            print("Opção inválida.")
-
-
-def menu_tarefas(gerenciador):
-    while True:
-        print("\n=== GERENCIADOR DE TAREFAS ===")
-        print("1 - Criar tarefa")
-        print("2 - Listar tarefas")
-        print("3 - Concluir tarefa")
-        print("4 - Remover tarefa")
-        print("0 - Voltar")
-
-        opcao = input("Escolha: ").strip()
-
-        if opcao == "1":
-            titulo = input("Título: ").strip()
-            descricao = input("Descrição: ").strip()
-
-            if titulo:
-                gerenciador.adicionar(
-                    Tarefa(titulo, descricao)
-                )
-            else:
-                print("O título é obrigatório.")
-
-        elif opcao == "2":
-            gerenciador.listar()
-
-        elif opcao in ("3", "4"):
-            gerenciador.listar()
-
-            try:
-                numero = int(input("Número da tarefa: ")) - 1
-
-                if opcao == "3":
-                    sucesso = gerenciador.concluir(numero)
-                    print(
-                        "Tarefa concluída!" if sucesso
-                        else "Número inválido."
-                    )
-                else:
-                    sucesso = gerenciador.remover(numero)
-                    print(
-                        "Tarefa removida!" if sucesso
-                        else "Número inválido."
-                    )
-
-            except ValueError:
-                print("Digite um número válido.")
-
-        elif opcao == "0":
-            break
-
-        else:
-            print("Opção inválida.")
+        except ValueError as erro:
+            print(f"Erro: {erro}")
 
 
 def main():
-    # Prepara o banco de dados SQLite.
     criar_tabelas()
 
-    # Inicializa os sistemas.
-    banco = Banco("Plataforma de Gestão")
-    gerador = GeradorNomes()
+    banco = Banco()
     veiculos = GerenciadorVeiculos()
     tarefas = GerenciadorTarefas()
+    nomes = GeradorNomes()
 
     while True:
         print("\n==============================")
         print("     PLATAFORMA DE GESTÃO")
         print("==============================")
         print("1 - Sistema bancário")
-        print("2 - Gerador de nomes")
-        print("3 - Sistema de veículos")
-        print("4 - Gerenciador de tarefas")
-        print("5 - API (instruções)")
+        print("2 - Gerenciar veículos")
+        print("3 - Gerenciar tarefas")
+        print("4 - Gerador de nomes")
         print("0 - Sair")
 
-        opcao = input("Escolha: ").strip()
+        opcao = input("Escolha: ")
 
         if opcao == "1":
             menu_bancario(banco)
-
         elif opcao == "2":
-            menu_nomes(gerador)
-
-        elif opcao == "3":
             menu_veiculos(veiculos)
-
-        elif opcao == "4":
+        elif opcao == "3":
             menu_tarefas(tarefas)
-
-        elif opcao == "5":
-            print("\nPara iniciar a API, execute no terminal:")
-            print("uvicorn api.rotas:app --reload")
-
+        elif opcao == "4":
+            menu_nomes(nomes)
         elif opcao == "0":
-            print("Encerrando a plataforma...")
+            print("Programa encerrado.")
             break
-
         else:
             print("Opção inválida.")
 

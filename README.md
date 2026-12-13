@@ -1,49 +1,51 @@
 
 # Plataforma de Gestão Python
 
-Projeto desenvolvido em Python para reunir diferentes sistemas de gerenciamento em uma única aplicação.
+Sistema de gestão desenvolvido em Python, com banco de dados SQLite e API REST usando FastAPI.
 
 ## Funcionalidades
 
 ### Sistema bancário
 - Criar contas.
-- Consultar saldo.
-- Realizar depósitos.
-- Realizar saques.
-- Consultar histórico de movimentações.
+- Consultar contas.
 - Listar contas.
+- Depositar valores.
+- Sacar valores.
+- Consultar extrato.
 
-### Gerador de nomes
-- Gerar nomes aleatórios.
-- Gerar vários nomes.
-- Adicionar nomes.
-- Adicionar sobrenomes.
-
-### Sistema de veículos
+### Gerenciamento de veículos
 - Cadastrar veículos.
 - Listar veículos.
-- Pesquisar veículos.
-- Remover veículos.
+- Pesquisar por modelo.
+- Atualizar veículos por ID.
+- Remover veículos por ID.
 
-### Gerenciador de tarefas
-- Criar tarefas.
+### Gerenciamento de tarefas
+- Adicionar tarefas.
 - Listar tarefas.
+- Editar tarefas por ID.
 - Concluir tarefas.
 - Remover tarefas.
+- Filtrar tarefas pendentes.
+- Filtrar tarefas concluídas.
+
+### Gerador de nomes
+- Adicionar nomes.
+- Impedir nomes duplicados.
+- Listar nomes.
+- Sortear nomes.
 
 ### API
-- Consultar a API.
-- Gerar nomes.
-- Cadastrar e listar veículos.
-- Remover veículos.
-- Criar, listar, concluir e remover tarefas.
+- API REST construída com FastAPI.
+- Documentação automática.
+- Operações CRUD para tarefas e veículos.
+- Operações bancárias por requisições HTTP.
 
-## Tecnologias utilizadas
+## Tecnologias
 
 - Python
 - SQLite
 - FastAPI
-- Uvicorn
 - Pydantic
 - Unittest
 - Git e GitHub
@@ -52,32 +54,58 @@ Projeto desenvolvido em Python para reunir diferentes sistemas de gerenciamento 
 
 ```text
 plataforma-gestao-python/
-├── api/
-├── banco/
-├── banco_de_dados/
-├── nomes/
-├── tarefas/
-├── testes/
-├── veiculos/
 ├── main.py
+├── banco/
+│   ├── __init__.py
+│   ├── banco.py
+│   └── conta.py
+├── banco_de_dados/
+│   ├── __init__.py
+│   └── conexao.py
+├── nomes/
+│   ├── __init__.py
+│   └── gerador.py
+├── veiculos/
+│   ├── __init__.py
+│   └── veiculo.py
+├── tarefas/
+│   ├── __init__.py
+│   └── gerenciador.py
+├── api/
+│   ├── __init__.py
+│   └── rotas.py
+├── testes/
+│   ├── __init__.py
+│   ├── test_banco.py
+│   ├── test_nomes.py
+│   ├── test_veiculos.py
+│   └── test_tarefas.py
 ├── README.md
 ├── requirements.txt
 └── .gitignore
 ```
 
-## Requisitos
-
-Python 3.10 ou superior.
-
 ## Instalação
 
-Crie o ambiente virtual:
+Clone o repositório:
+
+```bash
+git clone https://github.com/figueredosousasilvaarthur-source/plataforma-gestao-python.git
+```
+
+Entre na pasta:
+
+```bash
+cd plataforma-gestao-python
+```
+
+Crie um ambiente virtual:
 
 ```bash
 python -m venv venv
 ```
 
-Ative o ambiente virtual no Windows:
+Ative no Windows PowerShell:
 
 ```powershell
 .\venv\Scripts\Activate.ps1
@@ -89,16 +117,16 @@ Instale as dependências:
 python -m pip install -r requirements.txt
 ```
 
-## Executar a plataforma
+## Executar o sistema
 
 ```bash
 python main.py
 ```
 
-O banco SQLite será criado automaticamente em:
+## Executar os testes
 
-```text
-banco_de_dados/plataforma.db
+```bash
+python -m unittest discover -s testes -p "test_*.py" -v
 ```
 
 ## Executar a API
@@ -107,28 +135,16 @@ banco_de_dados/plataforma.db
 uvicorn api.rotas:app --reload
 ```
 
-Acesse:
+Acesse a documentação interativa:
 
-- API: http://127.0.0.1:8000
-- Documentação: http://127.0.0.1:8000/docs
-
-## Executar os testes
-
-```bash
-python -m unittest discover -s testes -p "test_*.py" -v
-```
-
-Os testes utilizam bancos de dados temporários.
+http://127.0.0.1:8000/docs
 
 ## Banco de dados
 
-A aplicação utiliza SQLite para armazenar:
+O projeto utiliza SQLite. O banco é criado automaticamente em:
 
-- Contas bancárias.
-- Movimentações financeiras.
-- Veículos.
-- Tarefas.
+`banco_de_dados/plataforma.db`
 
 ## Objetivo
 
-Projeto de aprendizagem e portfólio, desenvolvido para praticar programação orientada a objetos, banco de dados, APIs, testes automatizados e organização de software.
+Projeto de estudo e portfólio para demonstrar conhecimentos em programação orientada a objetos, persistência de dados, operações CRUD, APIs REST e testes automatizados.
